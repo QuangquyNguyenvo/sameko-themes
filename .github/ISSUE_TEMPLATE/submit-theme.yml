@@ -1,0 +1,29 @@
+name: 🎨 Share a theme
+description: Send a theme you made to everyone who uses Sameko Dev C++
+title: "Theme: "
+labels: [theme]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In Sameko Dev C++, open the **Theme Marketplace** and press **Share** on your theme. It saves a file whose name ends in `.sameko-theme.json`.
+  # tools/submission.js and workflows/submission.yml look for this label.
+  - type: textarea
+    id: file
+    attributes:
+      label: Theme file
+      description: Drop the file here.
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Where is the picture from?
+      description: The artist, a link to it, or "I made it". Leave it empty if the theme has no picture of its own.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you send it
+      options:
+        - label: I may share everything in this theme, its picture included, and everyone may use and change it in Sameko Dev C++.
+          required: true
