@@ -1,50 +1,178 @@
-# Sameko themes
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/docs/readme-header-v2.svg" width="100%" />
 
-The community themes of [Sameko Dev C++](https://github.com/QuangquyNguyenvo/Sameko-Dev-CPP). In the app, they are what the **Theme Marketplace** opens with.
+<div align="center">
+  <br />
+  <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/logo-v2.svg" alt="Sameko Logo" width="650" />
+  <br />
+  <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/logo-wave.svg" alt="" width="100%" />
 
-## Share a theme
+  ### 🎨 Sameko Themes 🐟
 
-1. In the Theme Marketplace, press **Share a theme**, pick one you made and save the file.
-2. [Send it in](../../issues/new?template=submit-theme.yml): drop the file into the form.
+  **New looks for your editor, made by the people who use it! (≧◡≦) ♡**
 
-A program checks the file first and answers in the issue. Then a person looks at the theme, and once they approve it, everyone has it in the app.
+  <p>
+    <a href="https://sameko.dev/" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/badges/website.svg" alt="Website: sameko.dev" height="42" /></a>
+    <a href="https://github.com/QuangquyNguyenvo/Sameko-Dev-CPP/releases/latest" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/badges/releases.svg" alt="Latest release on GitHub" height="42" /></a>
+  </p>
+</div>
 
-To change a theme of yours that is already here, send the new file under the same name from the same GitHub account. To have it taken down, [say so](../../issues/new?template=report-theme.yml).
+<br />
 
-## What a theme can hold
+<div align="center">
+  ★ 。＼｜／。★
+  <br/>
+  <b>Dress up your code, then show it off! 🎀</b>
+  <br/>
+  ★ 。／｜＼。★
+</div>
 
-Colours, numbers, a name, an author, a short description, one to three tags from a fixed list, and up to two still pictures (WebP). No code, no links, no fonts, and no address of any other computer.
+<br />
 
-A theme is never passed on as it came. The check builds a new one from the values it recognises and refuses the file if anything is left over. It runs when a theme is shared, when it is sent in, before the site is published, and again in every app that installs it. The rules are in [`tools/gate/theme-package.js`](tools/gate/theme-package.js), which is the app's own file.
+<div align="center">
+  <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/divider.svg" width="80%" alt="divider" />
+</div>
 
-## For the maintainer
+<br />
 
-### Once, when this repository is made
+<div align="center">
+  <p>
+    <a href="#themes">Themes</a> •
+    <a href="#share-a-theme">Share a theme</a> •
+    <a href="#what-goes-in-a-theme">What goes in a theme</a> •
+    <a href="#credits">Credits</a>
+  </p>
+</div>
 
-1. **Settings → General → Features → Pull requests**: *Collaborators only*. A stranger's pull request could change the check itself, and themes only need the form.
-2. **Settings → Pages → Source**: GitHub Actions.
-3. **Settings → Actions → General → Workflow permissions**: tick *Allow GitHub Actions to create and approve pull requests*. Leave the rest on *Read repository contents*.
-4. **Issues → Labels**: add `theme` and `report`.
-5. **Settings → Rules**: for `main`, require a pull request before merging, with yourself on the bypass list. Do not require the *Check* workflow there: it does not run on the pull requests a workflow opens, and those were checked already.
-6. **Actions → Publish → Run workflow**. The site's address must be the one the app reads, `THEME_STORE` in its `app/shared/constants.js`.
-7. Send in a theme of your own with the form and approve it, to see every step work once.
+<br />
 
-### Approving a theme
+<div align="center">
 
-Each theme that passes the check becomes a pull request by *github-actions*, with pictures of it. Merge no others, apart from your own. The check has settled that it is safe; what is left to judge is written there: the picture, the name, the looks. **Merging publishes it**: the app shows it within about ten minutes. **Closing refuses it**; say why in the issue.
+### <picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left.svg" alt="" align="absmiddle" /></picture><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/sameko-themes/main/art/title-themes.svg 2.2x"><img src="art/title-themes.svg" alt="" align="absmiddle" /></picture>Themes<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right.svg" alt="" align="absmiddle" /></picture>
 
-If the person sends another file while you are looking, the pull request closes and a new one opens, so what you merge is what you saw.
+</div>
 
-### Taking a theme down
+These are the community themes of **[Sameko Dev C++](https://github.com/QuangquyNguyenvo/Sameko-Dev-CPP)**, a cute C++ IDE. The app shows them in its **Theme Marketplace**.
 
-Delete its folder in `themes/`. The app stops showing it the next time somebody opens the page. Whoever installed it keeps their copy.
+<img src="art/themes.webp" alt="Sameko wearing Moonlit Tide, Rosé Pine Dawn, Tokyo Night, Everforest, Peach Hills and Rosé Pine Moon" width="100%" />
 
-### Working on it
+<br />
 
-```
-node tools/check.js             # every theme again; --write draws the previews anew
-node tools/build.js <folder>    # the site
-node tools/submission.js <file> # add a theme of our own from a shared file
-```
+<img src="art/community.webp" alt="The Community page of the Theme Marketplace, with a search box, tags and a card for each theme" align="left" width="55%" />
 
-Everything outside `themes/` is written in the app's repository, in `theme-store/`, and brought here with its `node scripts/export-theme-store.js <this folder>`. Do that after a change to the check, to the theme colours or to the backgrounds that come with the app.
+#### Put one on
+
+See one you like? Press **Use**.
+
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**On right away**, no restart<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Undo** brings your old look back<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Search and tags** to find your style<br clear="all" />
+
+> [!NOTE]
+> You need a Sameko version newer than 1.6.2 to see the Community page.
+
+<br />
+
+<div align="center">
+
+### <picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left.svg" alt="" align="absmiddle" /></picture><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/sameko-themes/main/art/title-share.svg 2.2x"><img src="art/title-share.svg" alt="" align="absmiddle" /></picture>Share a theme<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right.svg" alt="" align="absmiddle" /></picture>
+
+</div>
+
+<img src="art/share-art.svg" alt="A paper plane bringing a theme to the Community page, where a shield says it was checked" align="right" width="45%" />
+
+#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-1.svg" alt="" width="39" align="absmiddle" />Make it yours
+
+In the **Theme Customizer**, pick your colors and a background.
+
+#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-2.svg" alt="" width="39" align="absmiddle" />Save it as a file
+
+In the **Theme Marketplace**, press **Share a theme** and pick its tags.
+
+#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-3.svg" alt="" width="39" align="absmiddle" />[Send it in](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=submit-theme.yml)
+
+Drop the file into the form. That's all!<br clear="all" />
+
+**What happens next?** A program checks the file and answers you in about a minute. Then I look at every theme myself. Once I approve yours, it shows up in everyone's app within about ten minutes.
+
+<details>
+<summary><b>Change your theme, or take it down</b></summary>
+
+<br />
+
+- **Change it.** Send the new file under the same name, from the same GitHub account. People who use your theme are offered the update.
+- **Take it down.** [Tell me which one](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml). People who already have it keep their copy.
+- **Your art is in someone else's theme?** [Report it](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml) and I'll remove it.
+
+</details>
+
+<br />
+
+<div align="center">
+
+### <picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left.svg" alt="" align="absmiddle" /></picture><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/sameko-themes/main/art/title-safe.svg 2.2x"><img src="art/title-safe.svg" alt="" align="absmiddle" /></picture>What goes in a theme<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right.svg" alt="" align="absmiddle" /></picture>
+
+</div>
+
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/customize-art.svg" alt="An editor changing between light, dark and sakura themes, with a color palette" align="left" width="45%" />
+
+#### Only looks, never code
+
+A theme is colors and pictures, so it can't run anything on your computer.
+
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Colors** for the app and for your code<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Two pictures** at most, behind the app and the code<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**One to three tags**, so people can find it<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**A name**, yours or a nickname<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Nothing else:** no code, no links, no fonts<br clear="all" />
+
+<details>
+<summary><b>How a theme is checked</b></summary>
+
+<br />
+
+- **Built anew.** A theme is never passed on as it came. The check makes a new one from the values it knows, and refuses the file if anything is left over.
+- **Still pictures only.** Each one must be a plain WebP with nothing hidden behind it.
+- **Four times.** When you share a theme, when you send it in, before it is published, and again in every app that installs it.
+- **Then by a person.** Nothing is published until I approve it.
+
+The rules are in [`tools/gate/theme-package.js`](tools/gate/theme-package.js), the same file the app uses.
+
+</details>
+
+<br />
+
+<div align="center">
+
+### <picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-left.svg" alt="" align="absmiddle" /></picture><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/titles/contributing.svg 2.2x"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/titles/contributing.svg" alt="" align="absmiddle" /></picture>Credits<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right-short.svg"><img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/section-line-right.svg" alt="" align="absmiddle" /></picture>
+
+</div>
+
+**🎨 Palettes**
+
+- **[Everforest](https://github.com/sainnhe/everforest)** by sainnhe
+- **[Rosé Pine](https://github.com/rose-pine/rose-pine-theme)** by Rosé Pine
+- **[Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme)** by enkia
+
+**💖 Everyone who shares a theme**
+
+Your theme stays yours. Its card in the app shows your name.
+
+> [!NOTE]
+> Unofficial fan project, not affiliated with Sameko Saba. [Why the name?](https://github.com/QuangquyNguyenvo/Sameko-Dev-CPP#the-story-behind-it)
+
+<br />
+
+---
+
+<div align="center">
+  <p>Made with 💙 and 🐟 by <a href="https://github.com/QuangquyNguyenvo"><strong>QuangquyNguyenvo</strong></a></p>
+  <p><i>"Have a bubbly day!"</i></p>
+  <br />
+  <p>
+    <a href="https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=submit-theme.yml">Share a Theme</a> •
+    <a href="https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml">Report a Theme</a> •
+    <a href="MAINTAINING.md">For the Maintainer</a>
+  </p>
+</div>
+
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/docs/readme-footer-v2.svg" width="100%" />
