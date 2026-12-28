@@ -4,7 +4,7 @@
  * Makes the site the app reads. node tools/build.js <folder>
  *
  *   index.json            every approved theme with its colours, and the hash and size of its pictures
- *   files/<sha256>.webp   the pictures, named by their content
+ *   files/<sha256>.webp   the pictures, named by their content (.webm for a video)
  *
  * Anything wrong with any theme stops it, and the site keeps what it had.
  */
@@ -25,7 +25,7 @@ function build(dir, out) {
         const listed = {};
         for (const [kind, bytes] of Object.entries(images)) {
             const hash = sha256(bytes);
-            files.set(hash, bytes);
+            files.set(hash + path.extname(packages.fileOf(theme, kind)), bytes);
             listed[kind] = { sha256: hash, bytes: bytes.length };
         }
         // rev changes when anything a person would see changes: the app then offers an update.
@@ -40,7 +40,7 @@ function build(dir, out) {
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(path.join(out, 'files'), { recursive: true });
     fs.writeFileSync(path.join(out, 'index.json'), index);
-    for (const [hash, bytes] of files) fs.writeFileSync(path.join(out, 'files', hash + '.webp'), bytes);
+    for (const [name, bytes] of files) fs.writeFileSync(path.join(out, 'files', name), bytes);
     return themes.length;
 }
 

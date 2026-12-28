@@ -5,11 +5,13 @@
  *
  * It never passes its input on. It builds a new theme from the values it recognises, so anything
  * it does not know cannot get through. What it lets by is colours, numbers, short plain text and
- * still pictures: nothing in it runs, and nothing in it names another computer (a CSS url() in a
- * colour would load a picture from a stranger's server every time the theme is used).
+ * pictures, one of which may be a short silent video: nothing in it runs, and nothing in it names
+ * another computer (a CSS url() in a colour would load a picture from a stranger's server every time
+ * the theme is used).
  *
- * The same file runs in the app, before sharing and again before installing, and in the themes
- * repository (theme-store/tools), so it needs neither Electron nor any package.
+ * The same file runs in the app, before sharing and again before installing, on the server that
+ * takes themes in (theme-server/), and in the themes repository (theme-store/tools), so it needs
+ * neither Electron nor any package. What the server uses of it does without Node's Buffer too.
  */
 
 const FORMAT = 'sameko-theme';
@@ -26,9 +28,11 @@ const IMAGES = {
     thumb: { file: 'thumb.webp', maxBytes: 96 * KB, maxSide: 640 },
 };
 const BACKGROUNDS = ['appBackground', 'editorBackground'];
+/** What the background of the window may be instead of a still picture. */
+const VIDEO = { kind: 'appBackground', file: 'app.webm', maxBytes: 8 * MB, maxSide: 1920, maxMs: 20000, maxFrames: 1200 };
 
 /** A shared file: the pictures as base64 and some room for the colours. */
-const MAX_PACKAGE_BYTES = 11 * MB;
+const MAX_PACKAGE_BYTES = 16 * MB;
 const MAX_INDEX_BYTES = 8 * MB;
 const MAX_THEMES = 2000;
 
@@ -123,6 +127,9 @@ function isId(id) {
     return matches(ID, id) && id.length <= MAX_ID && !RESERVED_ID.test(id);
 }
 
+const ascii = (bytes, from, to) => String.fromCharCode(...bytes.subarray(from, to));
+const viewOf = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
 /**
  * The size of a still, lossy, opaque WebP that holds nothing else, or an Error saying what is
  * wrong. One kind of picture, the plainest one, keeps what a stranger can feed the decoder small;
@@ -131,20 +138,19 @@ function isId(id) {
 function checkImage(bytes, kind) {
     const limit = own(IMAGES, kind) ? IMAGES[kind] : null;
     if (!limit) throw new Error('unknown picture');
-    if (!Buffer.isBuffer(bytes) || bytes.length < 30) throw new Error('not a WebP picture');
+    if (!(bytes instanceof Uint8Array) || bytes.length < 30) throw new Error('not a WebP picture');
     if (bytes.length > limit.maxBytes) throw new Error('picture too large');
-    if (bytes.toString('latin1', 0, 4) !== 'RIFF' || bytes.toString('latin1', 8, 16) !== 'WEBPVP8 ') {
-        throw new Error('not a plain WebP picture');
-    }
+    if (ascii(bytes, 0, 4) !== 'RIFF' || ascii(bytes, 8, 16) !== 'WEBPVP8 ') throw new Error('not a plain WebP picture');
+    const view = viewOf(bytes);
     // The one chunk fills the file: nothing is hidden behind the picture.
-    const chunk = bytes.readUInt32LE(16);
-    if (bytes.readUInt32LE(4) !== bytes.length - 8 || 20 + chunk + (chunk & 1) !== bytes.length) {
+    const chunk = view.getUint32(16, true);
+    if (view.getUint32(4, true) !== bytes.length - 8 || 20 + chunk + (chunk & 1) !== bytes.length) {
         throw new Error('picture has other data in it');
     }
     const keyFrame = (bytes[20] & 1) === 0;
     if (!keyFrame || bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a) throw new Error('damaged picture');
-    const width = bytes.readUInt16LE(26) & 0x3fff;
-    const height = bytes.readUInt16LE(28) & 0x3fff;
+    const width = view.getUint16(26, true) & 0x3fff;
+    const height = view.getUint16(28, true) & 0x3fff;
     if (Math.min(width, height) < 16 || Math.max(width, height) > limit.maxSide) throw new Error('picture has the wrong size');
     return { width, height };
 }
@@ -164,6 +170,121 @@ function plainWebp(bytes) {
         return Buffer.concat([header, bytes.subarray(at, end)]);
     }
     return bytes;
+}
+
+// ---------------------------------------------------------------- the video
+// One shape of WebM and no other: a fixed head, then one cluster of VP9 frames. The app encodes every
+// video or GIF anew and this file wraps it, so an honest video always has it, and checkVideo() only
+// has to compare. Sound, subtitles, attachments, tags or anything else has no place to be in.
+
+const element = (id, ...parts) => {
+    const body = parts.flat();
+    if (body.length > 126) throw new Error('needs a longer size');
+    return [...id, 0x80 | body.length, ...body];
+};
+const letters = (text) => [...text].map(letter => letter.charCodeAt(0));
+/** `value` in `count` bytes, the largest first. */
+const big = (value, count) => Array.from({ length: count }, (_, i) => Math.floor(value / 256 ** (count - 1 - i)) % 256);
+const longSize = (value) => [0x01, ...big(value, 7)];
+
+const BLOCK_HEAD = 9;   // id, size in 4 bytes, track, time in 2, flags
+
+/** Everything before the first frame. */
+function videoHead({ width, height, duration }, blockBytes) {
+    const time = new Uint8Array(8);
+    viewOf(time).setFloat64(0, duration);
+    const about = [
+        ...element([0x15, 0x49, 0xa9, 0x66],
+            element([0x2a, 0xd7, 0xb1], big(1000000, 3)),   // times are in milliseconds
+            element([0x44, 0x89], ...time), element([0x4d, 0x80], letters('Sameko')), element([0x57, 0x41], letters('Sameko'))),
+        ...element([0x16, 0x54, 0xae, 0x6b],
+            element([0xae], element([0xd7], 1), element([0x73, 0xc5], 1), element([0x83], 1), element([0x9c], 0),
+                element([0x86], letters('V_VP9')), element([0xe0], element([0xb0], big(width, 2)), element([0xba], big(height, 2))))),
+    ];
+    const start = element([0xe7], 0);
+    const cluster = [0x1f, 0x43, 0xb6, 0x75, ...longSize(start.length + blockBytes), ...start];
+    return Uint8Array.from([
+        ...element([0x1a, 0x45, 0xdf, 0xa3],
+            element([0x42, 0x86], 1), element([0x42, 0xf7], 1), element([0x42, 0xf2], 4), element([0x42, 0xf3], 8),
+            element([0x42, 0x82], letters('webm')), element([0x42, 0x87], 4), element([0x42, 0x85], 2)),
+        0x18, 0x53, 0x80, 0x67, ...longSize(about.length + cluster.length + blockBytes), ...about, ...cluster,
+    ]);
+}
+
+/** Where the three values of a head stand in it: the places that change with them. */
+const HEAD = (() => {
+    const base = { width: 0, height: 0, duration: 0 };
+    const zero = videoHead(base, 0);
+    const at = (key, value) => videoHead({ ...base, [key]: value }, 0).findIndex((byte, i) => byte !== zero[i]);
+    return { bytes: zero.length, width: at('width', 0xffff), height: at('height', 0xffff), duration: at('duration', -1) };
+})();
+
+/** The size a VP9 key frame gives, null for another frame. */
+function vp9KeySize(data) {
+    if (data.length < 1 || (data[0] & 0xf0) !== 0x80) throw new Error('damaged video');   // profile 0
+    if (data[0] & 0x0c) return null;
+    if (data.length < 10 || data[1] !== 0x49 || data[2] !== 0x83 || data[3] !== 0x42) throw new Error('damaged video');
+    return {
+        width: ((data[4] & 15) << 12 | data[5] << 4 | data[6] >> 4) + 1,
+        height: ((data[6] & 15) << 12 | data[7] << 4 | data[8] >> 4) + 1,
+    };
+}
+
+/**
+ * Wrap encoded frames into the one kind of WebM checkVideo() takes.
+ * @param {{width: number, height: number, duration: number, frames: {time: number, data: Uint8Array}[]}} video
+ *   times in whole milliseconds
+ * @returns {Uint8Array}
+ */
+function writeVideo({ width, height, duration, frames }) {
+    const blockBytes = frames.reduce((sum, { data }) => sum + BLOCK_HEAD + data.length, 0);
+    const out = new Uint8Array(HEAD.bytes + blockBytes);
+    out.set(videoHead({ width, height, duration }, blockBytes));
+    let at = HEAD.bytes;
+    for (const { time, data } of frames) {
+        out.set([0xa3, ...big(0x10000000 + 4 + data.length, 4), 0x81, ...big(time, 2), vp9KeySize(data) ? 0x80 : 0], at);
+        out.set(data, at + BLOCK_HEAD);
+        at += BLOCK_HEAD + data.length;
+    }
+    return out;
+}
+
+/** The size and length of a video that is exactly what writeVideo() makes, or an Error saying what is wrong. */
+function checkVideo(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length <= HEAD.bytes) throw new Error('not a plain WebM video');
+    if (bytes.length > VIDEO.maxBytes) throw new Error('video too large');
+    const view = viewOf(bytes);
+    const about = { width: view.getUint16(HEAD.width), height: view.getUint16(HEAD.height), duration: view.getFloat64(HEAD.duration) };
+    if (videoHead(about, bytes.length - HEAD.bytes).some((byte, i) => byte !== bytes[i])) throw new Error('not a plain WebM video');
+    const { width, height, duration } = about;
+    if (Math.min(width, height) < 16 || Math.max(width, height) > VIDEO.maxSide) throw new Error('video has the wrong size');
+    if (!Number.isInteger(duration) || duration < 1 || duration > VIDEO.maxMs) throw new Error('video is too long');
+    let count = 0;
+    let last = -1;
+    for (let at = HEAD.bytes; at < bytes.length; count++) {
+        if (at + BLOCK_HEAD >= bytes.length || bytes[at] !== 0xa3) throw new Error('video has other data in it');
+        const size = view.getUint32(at + 1) - 0x10000000;
+        const end = at + 5 + size;
+        if (size < 5 || end > bytes.length || bytes[at + 5] !== 0x81) throw new Error('video has other data in it');
+        const time = view.getUint16(at + 6);
+        const key = vp9KeySize(bytes.subarray(at + BLOCK_HEAD, end));
+        if (bytes[at + 8] !== (key ? 0x80 : 0) || (count === 0 && (!key || time !== 0))) throw new Error('damaged video');
+        if (time <= last || time >= duration) throw new Error('damaged video');
+        if (key && (key.width !== width || key.height !== height)) throw new Error('video has the wrong size');
+        last = time;
+        at = end;
+    }
+    if (count < 2 || count > VIDEO.maxFrames) throw new Error('video has too few or too many frames');
+    return about;
+}
+
+/** The name a picture of a theme is filed under: its background may be a video. */
+const fileOf = (theme, kind) => (kind === VIDEO.kind && theme.colors[kind] === VIDEO.file ? VIDEO.file : IMAGES[kind].file);
+const limitOf = (theme, kind) => (fileOf(theme, kind) === VIDEO.file ? VIDEO : IMAGES[kind]);
+
+/** Check a picture as what the theme says it is. */
+function checkPicture(bytes, kind, theme) {
+    return own(IMAGES, kind) && fileOf(theme, kind) === VIDEO.file ? checkVideo(bytes) : checkImage(bytes, kind);
 }
 
 /**
@@ -253,7 +374,7 @@ function createThemePackage({ definitions, tags, bundled }) {
             case 'brightness': return within(200);
             case 'position': return matches(POSITION, value);
             case 'image': return typeof value === 'string'
-                && (value === '' || value === IMAGES[key]?.file || bundledFiles.has(value));
+                && (value === '' || value === IMAGES[key]?.file || (key === VIDEO.kind && value === VIDEO.file) || bundledFiles.has(value));
             case 'raw': return key === 'componentStyle' ? COMPONENT_STYLES.includes(value) : isShadow(value);
             default: return false;
         }
@@ -319,11 +440,11 @@ function createThemePackage({ definitions, tags, bundled }) {
     function checkPictures(theme, has) {
         const problems = [];
         for (const key of BACKGROUNDS) {
-            const named = theme.colors[key] === IMAGES[key].file;
+            const named = theme.colors[key] === fileOf(theme, key);
             if (named && !has(key)) problems.push(`the picture of ${key} is missing`);
             if (!named && has(key)) problems.push(`the picture of ${key} is not used`);
         }
-        const needsThumb = theme.colors.appBackground === IMAGES.appBackground.file;
+        const needsThumb = theme.colors.appBackground === fileOf(theme, 'appBackground');
         if (needsThumb && !has('thumb')) problems.push('the small picture is missing');
         if (!needsThumb && has('thumb')) problems.push('the small picture is not used');
         return problems;
@@ -349,10 +470,10 @@ function createThemePackage({ definitions, tags, bundled }) {
         if (own(file, 'images') && !isObject(file.images)) problems.push('images has a value that is not allowed');
         for (const [kind, data] of Object.entries(isObject(file.images) ? file.images : {})) {
             if (!own(IMAGES, kind)) { problems.push(`images.${shown(kind)} is not allowed`); continue; }
-            const bytes = typeof data === 'string' && data.length <= IMAGES[kind].maxBytes * 1.4 ? Buffer.from(data, 'base64') : null;
+            const bytes = theme && typeof data === 'string' && data.length <= limitOf(theme, kind).maxBytes * 1.4 ? Buffer.from(data, 'base64') : null;
             // Decoding skips what is not base64; the same text must come back.
             if (!bytes || bytes.toString('base64') !== data) { problems.push(`images.${kind} is damaged or too large`); continue; }
-            try { checkImage(bytes, kind); images[kind] = bytes; } catch (error) { problems.push(`images.${kind}: ${error.message}`); }
+            try { checkPicture(bytes, kind, theme); images[kind] = bytes; } catch (error) { problems.push(`images.${kind}: ${error.message}`); }
         }
         if (!problems.length) problems.push(...checkPictures(theme, kind => own(images, kind)));
         return problems.length ? fail(...problems) : { theme, images, problems };
@@ -389,22 +510,33 @@ function createThemePackage({ definitions, tags, bundled }) {
         return { themes, dropped: file.themes.length - themes.length };
     }
 
+    /**
+     * The hash and size of each picture of a checked theme, without what is not known; null when
+     * they are no such list or do not fit the theme.
+     */
+    function readListed(theme, listed) {
+        if (!isObject(listed)) return null;
+        const images = {};
+        for (const kind of Object.keys(IMAGES)) {
+            if (!own(listed, kind)) continue;
+            const { sha256, bytes } = listed[kind] || {};
+            if (!matches(SHA256, sha256) || !Number.isInteger(bytes) || bytes < 1 || bytes > limitOf(theme, kind).maxBytes) return null;
+            images[kind] = { sha256, bytes };
+        }
+        return checkPictures(theme, kind => own(images, kind)).length ? null : images;
+    }
+
     function readIndexEntry(entry) {
         if (!isObject(entry) || !isId(entry.id) || !matches(SHA256, entry.rev) || !isObject(entry.images)) return null;
         const { theme, problems } = checkTheme(entry.theme, { allowUnknown: true });
-        const images = {};
-        for (const [kind, limit] of Object.entries(IMAGES)) {
-            if (!own(entry.images, kind)) continue;
-            const { sha256, bytes } = entry.images[kind] || {};
-            if (!matches(SHA256, sha256) || !Number.isInteger(bytes) || bytes < 1 || bytes > limit.maxBytes) return null;
-            images[kind] = { sha256, bytes };
-        }
-        if (problems.length || checkPictures(theme, kind => own(images, kind)).length) return null;
+        if (problems.length) return null;
+        const images = readListed(theme, entry.images);
+        if (!images) return null;
         const added = matches(/^\d{4}-\d{2}-\d{2}$/, entry.added) ? entry.added : '';
         return { id: entry.id, rev: entry.rev, added, theme, images };
     }
 
-    return { checkTheme, checkImage, checkPictures, readPackage, writePackage, readIndex };
+    return { checkTheme, checkPicture, checkPictures, readListed, readPackage, writePackage, readIndex };
 }
 
 /** A name from the input, made safe to show. */
@@ -414,7 +546,7 @@ function shown(key) {
 }
 
 module.exports = {
-    FORMAT, INDEX_FORMAT, FORMAT_VERSION, IMAGES, BACKGROUNDS, COMPONENT_STYLES, TEXT, MAX_TAGS, MIN_CONTRAST,
+    FORMAT, INDEX_FORMAT, FORMAT_VERSION, IMAGES, VIDEO, BACKGROUNDS, COMPONENT_STYLES, TEXT, MAX_TAGS, MIN_CONTRAST,
     MAX_PACKAGE_BYTES, MAX_INDEX_BYTES,
-    createThemePackage, checkImage, plainWebp, slugOf, isId, isColor,
+    createThemePackage, checkImage, checkVideo, checkPicture, writeVideo, fileOf, plainWebp, slugOf, isId, isColor,
 };

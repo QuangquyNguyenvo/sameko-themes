@@ -4,7 +4,8 @@
  * What the tools share: the gate every theme passes, and theme folders.
  *
  *   themes/<id>/theme.json    name, author, tags, colours
- *   themes/<id>/app.webp      its pictures, when it has any (also editor.webp, thumb.webp)
+ *   themes/<id>/app.webp      its pictures, when it has any (also editor.webp, thumb.webp), or
+ *   themes/<id>/app.webm      a short video as background
  *   themes/<id>/preview.svg   its colours drawn, for the person who approves it (preview.js)
  *   themes/<id>/source.json   who sent it and when
  *
@@ -31,7 +32,7 @@ function bundledBackgrounds() {
 }
 
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
-const imageFiles = Object.entries(packages.IMAGES).map(([kind, { file }]) => [kind, file]);
+const imageFiles = [...Object.entries(packages.IMAGES).map(([kind, { file }]) => [kind, file]), [packages.VIDEO.kind, packages.VIDEO.file]];
 const KNOWN_FILES = ['theme.json', 'source.json', 'preview.svg', ...imageFiles.map(([, file]) => file)];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -65,9 +66,10 @@ function readTheme(dir, id) {
     found.theme = checked.theme;
     problems.push(...checked.problems);
     for (const [kind, file] of imageFiles) {
-        if (!has(file)) continue;
+        if (!has(file) || !found.theme) continue;
+        if (packages.fileOf(found.theme, kind) !== file) { problems.push(`${file} is not used`); continue; }
         const bytes = fs.readFileSync(path.join(folder, file));
-        try { gate.checkImage(bytes, kind); found.images[kind] = bytes; } catch (error) { problems.push(`${file}: ${error.message}`); }
+        try { gate.checkPicture(bytes, kind, found.theme); found.images[kind] = bytes; } catch (error) { problems.push(`${file}: ${error.message}`); }
     }
     found.source = parse('source.json');
     if (found.source && !DATE.test(String(found.source.added))) problems.push('source.json has no date');
@@ -89,7 +91,7 @@ function writeTheme(dir, id, { theme, images, source }) {
     fs.writeFileSync(path.join(folder, 'theme.json'), json(theme));
     fs.writeFileSync(path.join(folder, 'source.json'), json(source));
     fs.writeFileSync(path.join(folder, 'preview.svg'), drawPreview(theme));
-    for (const [kind, file] of imageFiles) if (images[kind]) fs.writeFileSync(path.join(folder, file), images[kind]);
+    for (const [kind, bytes] of Object.entries(images)) fs.writeFileSync(path.join(folder, packages.fileOf(theme, kind)), bytes);
 }
 
 module.exports = { packages, gate, bundledBackgrounds, themeIds, readTheme, writeTheme };

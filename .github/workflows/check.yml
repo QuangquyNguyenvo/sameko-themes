@@ -1,5 +1,5 @@
 # Checks every theme when a branch is pushed by hand. It has no write access.
-# Not on pull_request: GitHub would wait for a click on each one that submission.yml opens.
+# Not on pull_request: approved.yml opens one for each theme and has checked it already.
 name: Check
 
 on:

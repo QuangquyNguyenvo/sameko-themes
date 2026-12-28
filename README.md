@@ -84,22 +84,22 @@ See one you like? Press **Use**.
 
 In the **Theme Customizer**, pick your colors and a background.
 
-#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-2.svg" alt="" width="39" align="absmiddle" />Save it as a file
+#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-2.svg" alt="" width="39" align="absmiddle" />Press Share
 
-In the **Theme Marketplace**, press **Share a theme** and pick its tags.
+In the **Theme Marketplace**, press **Share a theme**, pick its tags and send it. No account needed.
 
-#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-3.svg" alt="" width="39" align="absmiddle" />[Send it in](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=submit-theme.yml)
+#### <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/features/number-3.svg" alt="" width="39" align="absmiddle" />Wait for a look
 
-Drop the file into the form. That's all!<br clear="all" />
+That's all! The Share dialog tells you how it went.<br clear="all" />
 
-**What happens next?** A program checks the file and answers you in about a minute. Then I look at every theme myself. Once I approve yours, it shows up in everyone's app within about ten minutes.
+**What happens next?** A program checks the theme while you send it. Then I look at every theme myself. Once I approve yours, it shows up in everyone's app within about ten minutes.
 
 <details>
 <summary><b>Change your theme, or take it down</b></summary>
 
 <br />
 
-- **Change it.** Send the new file under the same name, from the same GitHub account. People who use your theme are offered the update.
+- **Change it.** Share it again under the same name, from the same computer. People who use your theme are offered the update.
 - **Take it down.** [Tell me which one](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml). People who already have it keep their copy.
 - **Your art is in someone else's theme?** [Report it](https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml) and I'll remove it.
 
@@ -120,7 +120,7 @@ Drop the file into the form. That's all!<br clear="all" />
 A theme is colors and pictures, so it can't run anything on your computer.
 
 <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Colors** for the app and for your code<br />
-<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Two pictures** at most, behind the app and the code<br />
+<img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Two pictures** at most, behind the app and the code. The first may be a short video<br />
 <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**One to three tags**, so people can find it<br />
 <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**A name**, yours or a nickname<br />
 <img src="https://raw.githubusercontent.com/QuangquyNguyenvo/Sameko-Dev-CPP/main/src/assets/vectors/icon-star.svg" alt="" width="16" align="absmiddle" />&nbsp;&nbsp;**Nothing else:** no code, no links, no fonts<br clear="all" />
@@ -131,8 +131,8 @@ A theme is colors and pictures, so it can't run anything on your computer.
 <br />
 
 - **Built anew.** A theme is never passed on as it came. The check makes a new one from the values it knows, and refuses the file if anything is left over.
-- **Still pictures only.** Each one must be a plain WebP with nothing hidden behind it.
-- **Four times.** When you share a theme, when you send it in, before it is published, and again in every app that installs it.
+- **Only what is seen.** A picture must be a plain WebP, and a video a short silent WebM, with nothing hidden in it.
+- **Four times.** In your app, when it arrives, before it is published, and again in every app that installs it.
 - **Then by a person.** Nothing is published until I approve it.
 
 The rules are in [`tools/gate/theme-package.js`](tools/gate/theme-package.js), the same file the app uses.
@@ -169,7 +169,7 @@ Your theme stays yours. Its card in the app shows your name.
   <p><i>"Have a bubbly day!"</i></p>
   <br />
   <p>
-    <a href="https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=submit-theme.yml">Share a Theme</a> •
+    <a href="#share-a-theme">Share a Theme</a> •
     <a href="https://github.com/QuangquyNguyenvo/sameko-themes/issues/new?template=report-theme.yml">Report a Theme</a> •
     <a href="MAINTAINING.md">For the Maintainer</a>
   </p>
